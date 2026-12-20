@@ -44,7 +44,9 @@ export function useApiClient(): AxiosInstance {
     // Request interceptor to add bearer token
     instance.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        if (auth.isAuthenticated && auth.user?.access_token) {
+        // A retried request already carries the refreshed token; `auth.user` here is the old one.
+        const isRetry = (config as { _retry?: boolean })._retry;
+        if (!isRetry && auth.isAuthenticated && auth.user?.access_token) {
           config.headers.Authorization = `Bearer ${auth.user.access_token}`;
         }
         return config;
@@ -68,21 +70,11 @@ export function useApiClient(): AxiosInstance {
         ) {
           originalRequest._retry = true;
 
+          // Only the refresh is guarded: an error from the retried request must reach the caller as is.
+          let user;
           try {
-            await auth.signinSilent();
-
-            // Retry request with refreshed token
-            if (auth.user?.access_token) {
-              originalRequest.headers.Authorization = `Bearer ${auth.user.access_token}`;
-              return instance(originalRequest);
-            }
-
-            // No token after refresh - throw error to let error boundary handle it
-            throw createApiError(
-              'Session expired. Please sign in again.',
-              401,
-              'authentication_required'
-            );
+            // Use the returned user: `auth.user` in this closure is not updated.
+            user = await auth.signinSilent();
           } catch (refreshError) {
             // Throw error to let error boundary handle it
             throw createApiError(
@@ -92,6 +84,19 @@ export function useApiClient(): AxiosInstance {
               refreshError
             );
           }
+
+          if (!user?.access_token) {
+            // No token after refresh - throw error to let error boundary handle it
+            throw createApiError(
+              'Session expired. Please sign in again.',
+              401,
+              'authentication_required'
+            );
+          }
+
+          // Retry request with refreshed token
+          originalRequest.headers.Authorization = `Bearer ${user.access_token}`;
+          return instance(originalRequest);
         }
 
         // Enrich and throw error
