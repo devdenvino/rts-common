@@ -1,3 +1,13 @@
+> **Deprecated.** This package is retired and receives no further changes.
+> Its pieces moved to [`@devdenvino/rts-platform-sdk`](https://github.com/devdenvino/rts-platform-sdk):
+>
+> | Was in rts-common | Now |
+> | --- | --- |
+> | UI components, shell layout, theme, status screens, dialogs, data table | shadcn registry in the SDK repo (`npx shadcn add @rts/<name>`), copied into each app |
+> | `useAuth`, `AppBase` sign-in | `useAuth`, `OidcAuthProvider` from the SDK |
+> | `AppNavProvider`, `useAppNav`, `prefixHrefs` | `NavProvider`, `useNav`, `prefixHrefs` from the SDK |
+> | `getAppConfig`, API client | `getAppConfig`, `createApiClient` from the SDK |
+
 # @devdenvino/rts-common
 
 Shared component library and utilities for micro-frontend applications.
