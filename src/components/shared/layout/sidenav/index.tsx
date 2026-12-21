@@ -70,6 +70,7 @@ export interface AppSidebarProps
 export function AppSidebar({
   apps,
   appClicked,
+  seeAllHref,
   // showTeamSwitcher = true,
   // showProjects: showEnvNavItems = true,
   // showUser = true,
@@ -94,7 +95,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon" {...props}>
       {apps && apps.length > 0 && (
         <SidebarHeader>
-          <SidebarAppSwitcher apps={apps} appClicked={appClicked} />
+          <SidebarAppSwitcher apps={apps} appClicked={appClicked} seeAllHref={seeAllHref} />
         </SidebarHeader>
       )}
       <SidebarContent>

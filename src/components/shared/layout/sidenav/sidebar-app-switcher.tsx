@@ -22,6 +22,8 @@ import { Link, useNavigate } from '@tanstack/react-router';
 export interface IAppSwitcher {
   apps?: AppDetail[];
   appClicked?: (app: AppDetail) => void;
+  /** Where "See all Apps" goes. Defaults to the site root. */
+  seeAllHref?: string;
 }
 
 const TitleButton = ({
@@ -45,7 +47,7 @@ const TitleButton = ({
     {showIcon && <ChevronsUpDown className='ml-auto' />}
   </SidebarMenuButton>
 );
-export function SidebarAppSwitcher({ apps, appClicked }: IAppSwitcher) {
+export function SidebarAppSwitcher({ apps, appClicked, seeAllHref = '/' }: IAppSwitcher) {
   const { isMobile } = useSidebar();
   const [activeApp, setActiveApp] = React.useState(
     apps?.find((app) =>
@@ -113,7 +115,10 @@ export function SidebarAppSwitcher({ apps, appClicked }: IAppSwitcher) {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem className='gap-2 p-2'>
+              <DropdownMenuItem
+                className='gap-2 p-2'
+                onClick={() => navigate({ to: seeAllHref })}
+              >
                 <div className='flex size-6 items-center justify-center rounded-md border bg-background'>
                   <Plus className='size-4' />
                 </div>
